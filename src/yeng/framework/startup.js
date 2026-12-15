@@ -8,19 +8,22 @@
  * @class Loader
  * Loader class for the Yeng framework. Responsible for registering the service worker, setting up opfs, and initializing the framework.
  */
+import { Main } from "./main.js";
+
 export default class Loader {
     constructor() {
         if (navigator.serviceWorker.controller) {
-            this.initialize();
+            this.ready = this.initialize();
         }
         else {
-            this.install();
-        }}
+            this.ready = this.install();
+        }
+    }
+
     /**
      * Initializes the Yeng framework by loading the .NET runtime with the specified configuration.
      */
-        async initialize() {
-        const main = (await import("./main.js")).main;
+    async initialize() {
         const net10Assemblies = [
                 "Microsoft.CSharp.dll",
                 "Microsoft.VisualBasic.Core.dll",
@@ -193,36 +196,38 @@ export default class Loader {
                 "WindowsBase.dll",
                 "mscorlib.dll",
                 "netstandard.dll",
-            ].map(name => ({ name, resolvedUrl: `${main.framework_dir}/dotnet/lib/net10.0/${name}` }));
-        await main.load_dotnet({
+        ].map(name => ({ name, resolvedUrl: `${Main.framework_dir}/dotnet/lib/net10.0/${name}` }));
+        await Main.load_dotnet({
             wasmNative: [
-                { name: "dotnet.native.wasm", url: `${main.framework_dir}/dotnet/native/dotnet.native.wasm` }
+                { name: "dotnet.native.wasm", url: `${Main.framework_dir}/dotnet/native/dotnet.native.wasm` }
             ],
             jsModuleNative: [
-                { name: "dotnet.native.js", url: `${main.framework_dir}/dotnet/native/dotnet.native.js` }
+                { name: "dotnet.native.js", url: `${Main.framework_dir}/dotnet/native/dotnet.native.js` }
             ],
             jsModuleRuntime: [
-                { name: "dotnet.runtime.js", url: `${main.framework_dir}/dotnet/native/dotnet.runtime.js` }
+                { name: "dotnet.runtime.js", url: `${Main.framework_dir}/dotnet/native/dotnet.runtime.js` }
             ],
             jsModuleWorker: [
-                { name: "dotnet.native.worker.mjs", url: `${main.framework_dir}/dotnet/native/dotnet.native.worker.mjs` }
+                { name: "dotnet.native.worker.mjs", url: `${Main.framework_dir}/dotnet/native/dotnet.native.worker.mjs` }
             ],
             jsModuleDiagnostics: [
-                { name: "dotnet.diagnostics.js", url: `${main.framework_dir}/dotnet/native/dotnet.diagnostics.js` }
+                { name: "dotnet.diagnostics.js", url: `${Main.framework_dir}/dotnet/native/dotnet.diagnostics.js` }
             ],
             assembly: [
-                { name: "test.dll", resolvedUrl: `${main.yeng_dir}/test.dll` },
-                { name: "System.Private.CoreLib.dll", resolvedUrl: `${main.framework_dir}/dotnet/native/System.Private.CoreLib.dll` },
+                { name: "test.dll", resolvedUrl: `${Main.yeng_dir}/test.dll` },
+                { name: "System.Private.CoreLib.dll", resolvedUrl: `${Main.framework_dir}/dotnet/native/System.Private.CoreLib.dll` },
                 ...net10Assemblies
             ]
         }, "test.dll");
     }
-    
-        async install() {
-        console.log("Installing")
-        await navigator.serviceWorker.register("/yeng-sw.js",{type:"module"})
-        console.log("service worker registered")
-        location.reload();}
+
+    async install() {
+        console.log("Installing");
+        await navigator.serviceWorker.register("/yeng-sw.js", { type: "module" });
+        await navigator.serviceWorker.ready;
+        console.log("service worker registered");
+        location.reload();
+    }
 }
 
 const loader = new Loader();

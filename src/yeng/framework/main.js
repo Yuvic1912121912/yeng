@@ -3,7 +3,7 @@ import createDotnetRuntime from "./dotnet/native/dotnet.js";
 /**
  * @file main.js
  * @description This file contains the main class for the Yeng framework, responsible for loading the .NET runtime and providing the main entry point for the framework.
- * @exports main
+ * @exports Main
  * @namespace yeng.framework.main
  */
 /**
@@ -15,13 +15,14 @@ import createDotnetRuntime from "./dotnet/native/dotnet.js";
  * Main class for the Yeng framework. namespace is 
  * @namespace yeng.framework.main.Main
  *  */
-export default class Main{
+export default class Main {
     /** @type {string} The directory path of the framework package.
      * @namespace yeng.framework */
     static framework_dir = import.meta.url.substring(0, import.meta.url.lastIndexOf("/"));
     /** @type {string} The directory path of the Yeng framework. 
      * @namespace yeng*/
     static yeng_dir = Main.framework_dir.substring(0, Main.framework_dir.lastIndexOf("/"));
+    debug = false
     /**
      * Loads the .NET runtime with the specified configuration.
      * @static
@@ -33,7 +34,7 @@ export default class Main{
      * @param {Object<string, string>} [env] - Environment variables.
      * @returns {Promise<Runtime>} The created runtime instance.
      */
-    static async load_dotnet(assets, mainAssembly, parms=[], debug=false, env={}) {
+    static async load_dotnet(assets, mainAssembly, parms=[], debug=this.debug, env={}) {
         this.Runtime = await createDotnetRuntime({
             config: {
                 resources: assets,
@@ -49,4 +50,4 @@ export default class Main{
         return this.Runtime;
     }
 }
-export {Main};
+export { Main };

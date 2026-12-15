@@ -8,5 +8,4 @@
  * 
  */
 export default class fs{
-
 }
