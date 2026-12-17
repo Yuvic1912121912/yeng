@@ -722,8 +722,16 @@ type DiagnosticCommandOptions = {
     extraProviders?: DiagnosticCommandProviderV2[];
 };
 type APIType = RunAPIType & MemoryAPIType & DiagnosticsAPIType;
+type RuntimeInternalAPI = {
+    /**
+     * Loads an assembly that is present in config.resources.lazyAssembly.
+     * Yeng's DynamicLoader registers an in-memory asset before calling this.
+     */
+    loadLazyAssembly(assemblyName: string): Promise<boolean>;
+    [name: string]: any;
+};
 type RuntimeAPI = {
-    INTERNAL: any;
+    INTERNAL: RuntimeInternalAPI;
     Module: EmscriptenModule;
     runtimeId: number;
     runtimeBuildInfo: {
